@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VR Target Popper Game</title>
+    <!-- Loads A-Frame Framework -->
+    <script src="https://aframe.io"></script>
+  </head>
+  <body>
+    <a-scene>
+      <!-- 1. HEAD TRACKING & VIRTUAL GAZE CURSOR -->
+
+      <!-- 2. THE FLOATING TEXT (SCORE & TIMER) -->
+      <!-- This text follows the user's field of view so it acts like a game HUD -->
+      <a-text
+        id="score-display"
+        value="Score: 0"
+        position="-1.5 2.5 -3"
+        color="#000"
+        width="6"
+      ></a-text>
+      <a-text
+        id="timer-display"
+        value="Time: 30"
+        position="0.8 2.5 -3"
+        color="#FF0000"
+        width="6"
+      ></a-text>
+
+      <!-- 3. THE TARGET OBJECT -->
+      <a-box
+        id="game-target"
+        position="0 1.5 -4"
+        rotation="0 45 0"
+        color="#EF2D5E"
+      ></a-box>
+
+      <!-- 4. ENVIRONMENT (FLOOR & SKY) -->
+      <a-plane
+        position="0 0 0"
+        rotation="-90 0 0"
+        width="30"
+        height="30"
+        color="#7BC8A4"
+      ></a-plane>
+      <a-sky color="#ECECEC"></a-sky>
+    </a-scene>
+
+    <!-- 5. THE JAVASCRIPT GAME LOOP LOGIC -->
+    <script>
+      // Connect our code to the HTML elements
+      const target = document.querySelector("#game-target");
+      const scoreDisplay = document.querySelector("#score-display");
+      const timerDisplay = document.querySelector("#timer-display");
+
+      // Game variables
+      let score = 0;
+      let timeLeft = 30;
+      let gameActive = true;
+
+      // FUNCTION: Teleport the target to a random spot in front of the player
+      function moveTarget() {
+        if (!gameActive) return;
+
+        // Generate random positions (X: left/right, Y: up/down, Z: forward/back)
+        const randomX = Math.random() * 4 - 2; // Between -2 and 2
+        const randomY = Math.random() * 2 + 1; // Between 1 and 3 meters high
+        const randomZ = -(Math.random() * 3) - 2; // Between -2 and -5 meters deep
+
+        target.setAttribute("position", `${randomX} ${randomY} ${randomZ}`);
+
+        // Change to a random color
+        const randomColor =
+          "#" + Math.floor(Math.random() * 16777215).toString(16);
+        target.setAttribute("color", randomColor);
+      }
+
+      // EVENT LISTENER: Triggered when the user stares at the target
+      target.addEventListener("click", function () {
+        if (gameActive) {
+          score += 1;
+          scoreDisplay.setAttribute("value", `Score: ${score}`);
+          moveTarget(); // Teleport the target immediately
+        }
+      });
+
+      // COUNTDOWN TIMER: Runs once every second (1000ms)
+      const countdown = setInterval(function () {
+        timeLeft -= 1;
+        timerDisplay.setAttribute("value", `Time: ${timeLeft}`);
+
+        // Checking if time ran out
+        if (timeLeft <= 0) {
+          clearInterval(countdown); // Stop the clock
+          gameActive = false;
+          timerDisplay.setAttribute("value", "Time: 0");
+          scoreDisplay.setAttribute("value", `FINAL SCORE: ${score}`);
+
+          // Hide the target when game is over
+          target.setAttribute("visible", "false");
+        }
+      }, 1000);
+    </script>
+  </body>
+</html>
